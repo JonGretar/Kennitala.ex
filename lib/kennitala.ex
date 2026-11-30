@@ -7,15 +7,13 @@ defmodule Kennitala do
 
    * 6 digits designate the birthday of a person in a DDMMYY manner. If a Kennitala holder is a corporate entity
    then 4 is added to the first digit.
-   * 2 random digits.
-   * 1 verification digit.
+   * 3 digits follow the date. The last of these was historically a check digit.
    * 1 digit representing the century. 9 for 1900, 0 for 2000.
 
   It's common to represent the Kennitala with a hyphen after the first 6 digits (ie. 111111-1119) and it is supported
   by this library.
   """
 
-  @magic [3, 2, 7, 6, 5, 4, 3, 2];
 
   @typedoc """
   Tuple with {Year, Month, Day}
@@ -23,7 +21,8 @@ defmodule Kennitala do
   @type date_tuple :: {pos_integer(), pos_integer(), pos_integer()}
 
   @doc ~S"""
-  Check legality of kennitala
+  Checks that the input contains ten digits after non-numeric characters are removed.
+  Does not check the encoded date, a checksum, or whether the number was issued.
 
       iex> Kennitala.valid?("1111111119")
       true
@@ -75,22 +74,9 @@ defmodule Kennitala do
   end
 
   defp validity(kennitala) when is_binary(kennitala), do: validity(tokenize(kennitala))
-  defp validity([_,_,_,_,_,_,_,_,vartala,_]=kennitala) do
-    vartala == calc_vartala(kennitala)
-  end
+  defp validity(digits) when length(digits) == 10, do: true
   defp validity(_), do: false
 
-  defp calc_vartala(kennitala) do
-    sum = Enum.zip(kennitala, @magic)
-      |> Enum.map(fn {x, y} -> x * y end)
-      |> Enum.reduce(fn(x, acc) -> x + acc end)
-    leftover = rem(sum, 11)
-    case 11 - leftover do
-      10 -> :invalid
-      11 -> 0
-      x ->  x
-    end
-  end
 
   defp calc_date(e, i), do: e * 10 + i
   defp calc_date(e, i, 7), do: 1700 + calc_date(e, i)

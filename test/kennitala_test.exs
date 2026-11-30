@@ -8,10 +8,17 @@ defmodule KennitalaTest do
     assert Kennitala.valid?("6503760649") === true
   end
 
+  test "accepts Registers Iceland's test numbers without a calculated check digit" do
+    for number <- ~w(281191-3049 020980-4299 040404-4400 100514-8220 241219-8560 300322-8340) do
+      assert Kennitala.valid?(number)
+      assert Kennitala.type(number) == :individual
+    end
+  end
+
   test "invalidity" do
     assert Kennitala.valid?("010101") === false
     assert Kennitala.valid?("Some funky shit") === false
-    assert Kennitala.valid?("1709715049") === false
+    assert Kennitala.valid?("28119130490") === false
     assert Kennitala.valid?([:a, :b, :c]) === false
   end
 

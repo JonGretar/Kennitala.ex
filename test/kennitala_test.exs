@@ -41,4 +41,25 @@ defmodule KennitalaTest do
     assert Kennitala.get_birthdate("6503760647") === {1776, 3, 25}
   end
 
+  test "birthdate rejects unsupported centuries for individual and corporate numbers" do
+    for century <- 1..6 do
+      assert Kennitala.get_birthdate("010101115#{century}") == :invalid
+      assert Kennitala.get_birthdate("650376064#{century}") == :invalid
+    end
+  end
+
+  test "birthdate requires ten digits after removing formatting" do
+    assert Kennitala.get_birthdate("010101-1159") == {1901, 1, 1}
+    assert Kennitala.get_birthdate("010101-159") == :invalid
+    assert Kennitala.get_birthdate("010101-11159") == :invalid
+  end
+
+  test "birthdate rejects non-binary input" do
+    assert Kennitala.get_birthdate(1_111_111_119) == :invalid
+  end
+
+  test "birthdate returns the encoded fields without calendar validation" do
+    assert Kennitala.get_birthdate("400000-1157") == {1700, 0, 0}
+    assert Kennitala.get_birthdate("310299-1159") == {1999, 2, 31}
+  end
 end

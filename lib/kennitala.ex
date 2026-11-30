@@ -18,7 +18,7 @@ defmodule Kennitala do
   @typedoc """
   Tuple with {Year, Month, Day}
   """
-  @type date_tuple :: {pos_integer(), pos_integer(), pos_integer()}
+  @type date_tuple :: {pos_integer(), non_neg_integer(), non_neg_integer()}
 
   @doc ~S"""
   Checks that the input contains ten digits after non-numeric characters are removed.
@@ -32,21 +32,28 @@ defmodule Kennitala do
   def valid?(_), do: false
 
   @doc ~S"""
-  Get the birthday from kennitala
+  Extracts the encoded `{year, month, day}`, subtracting 40 from the day for
+  corporate numbers. The date is not checked for calendar validity.
+
+  Returns `:invalid` for non-binary input, for input that does not contain ten
+  digits after non-digits are removed, or for an unsupported century digit.
+  The supported digits are 7 (1700s), 8 (1800s), 9 (1900s), and 0 (2000s).
 
       iex> Kennitala.get_birthdate("0102031129")
       {1903, 2, 1}
   """
-  @spec get_birthdate(String.t) :: date_tuple
+  @spec get_birthdate(term()) :: date_tuple() | :invalid
   def get_birthdate(kennitala) when is_binary(kennitala) do
     case tokenize(kennitala) do
-      [d1,d2,m1,m2,y1,y2,_,_,_,c] when d1 >= 4 ->
-        {calc_date(y1, y2, c), calc_date(m1, m2), calc_date(d1 - 4, d2)}
-      [d1,d2,m1,m2,y1,y2,_,_,_,c] ->
-        {calc_date(y1, y2, c), calc_date(m1, m2), calc_date(d1, d2)}
+      [d1, d2, m1, m2, y1, y2, _, _, _, c] when c in [7, 8, 9, 0] ->
+        day = calc_date(d1, d2)
+        {calc_date(y1, y2, c), calc_date(m1, m2), if(day >= 40, do: day - 40, else: day)}
+
+      _ ->
+        :invalid
     end
   end
-  def get_birthdate(kennitala), do: :invalid
+  def get_birthdate(_), do: :invalid
 
 
   @doc ~S"""

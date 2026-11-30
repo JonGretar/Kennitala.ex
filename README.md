@@ -26,13 +26,15 @@ It's common to represent the Kennitala with a hyphen after the first 6 digits (i
 
 ## Installation
 
-Using [Hex](https://hex.pm), the package can be installed as:
+Add `:kennitala` to your dependencies in `mix.exs`:
 
-1. Add kennitala to your list of dependencies in `mix.exs`:
+```elixir
+defp deps do
+  [{:kennitala, "~> 1.0.1"}]
+end
+```
 
-   def deps do
-   [{:kennitala, "~> 1.0.0"}]
-   end
+If you already depend on `~> 1.0.0`, run `mix deps.update kennitala` to pick up the [1.0.1 checksum fix](CHANGELOG.md).
 
 ## Usage
 

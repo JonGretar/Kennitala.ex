@@ -13,9 +13,7 @@ defmodule Kennitala.Mixfile do
       homepage_url: "https://github.com/JonGretar/Kennitala.ex",
       build_embedded: Mix.env == :prod,
       start_permanent: Mix.env == :prod,
-      deps: deps(),
-      test_coverage: [tool: ExCoveralls],
-      preferred_cli_env: ["coveralls": :test, "coveralls.detail": :test, "coveralls.post": :test, "coveralls.html": :test]
+      deps: deps()
     ]
   end
 
@@ -25,9 +23,7 @@ defmodule Kennitala.Mixfile do
 
   defp deps do
     [
-      {:excoveralls, "~> 0.5", only: :test},
       {:ex_doc, "~> 0.11", only: :docs},
-      {:ex_doc_dash, "~> 0.3", only: :docs}
     ]
   end
 
